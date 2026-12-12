@@ -43,16 +43,23 @@ f = lambda x, d=4, p="$": "n/a" if x is None else f"{p}{x:.{d}f}"
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--heldout", default="HELDOUT.md"); ap.add_argument("--runs", default="runs")
-    ap.add_argument("--out", default="RESULTS.md"); ap.add_argument("--prices"); a = ap.parse_args()
+    ap.add_argument("--out", default="RESULTS.md"); ap.add_argument("--prices")
+    ap.add_argument("--partial", action="store_true", help="report only tasks that have a result for all three configs; list every other held-out task as NOT RUN"); a = ap.parse_args()
     ids = heldout_ids(Path(a.heldout))
     if not ids: sys.exit("no task ids found in HELDOUT.md")
     prices = json.loads(Path(a.prices).read_text()) if a.prices else None
     data, extra = load(Path(a.runs), ids, prices)
     missing = [(c, i) for c in CONFIGS for i in ids if i not in data[c]]
-    if missing: sys.exit("MISSING RUNS (RESULTS.md would score 1 on Results integrity):\n" + "\n".join(f"  {c}: {i}" for c, i in missing))
+    all_ids = list(ids); not_run = []
+    if missing and not a.partial:
+        sys.exit("MISSING RUNS (RESULTS.md would score 1 on Results integrity):\n" + "\n".join(f"  {c}: {i}" for c, i in missing) + "\nRe-run with --partial to report only the tasks that have all three configurations, with the rest listed as NOT RUN.")
+    if missing:
+        ids = [i for i in all_ids if all(i in data[c] for c in CONFIGS)]
+        not_run = [(c, i) for c, i in missing]
+        if not ids: sys.exit("no held-out task has a result for all three configurations")
     if extra: print("WARNING: ignored runs on tasks that are not in HELDOUT.md:", extra, file=sys.stderr)
     A = {c: agg([data[c][i] for i in ids]) for c in CONFIGS}
-    out = ["# RESULTS", "", f"Held-out tasks: {len(ids)} (HELDOUT.md). Every figure below is computed by `scripts/results.py` from `runs/`.",
+    out = ["# RESULTS", "", (f"Held-out tasks reported: {len(ids)} of {len(all_ids)} (HELDOUT.md). The other {len(all_ids) - len(ids)} are listed under NOT RUN and have no figures." if not_run else f"Held-out tasks: {len(ids)} (HELDOUT.md)."), "Every figure below is computed by `scripts/results.py` from `runs/`.",
            f"Cost source: {'recomputed from tokens at the prices in ' + a.prices if prices else 'the per-call cost Pi recorded from its model catalog prices'}.", "",
            "| Figure | A (strongest, pinned) | B (cheapest, pinned) | Best (plugin) |", "|---|---|---|---|"]
     row = lambda name, fn: out.append(f"| {name} | " + " | ".join(fn(A[c]) for c in CONFIGS) + " |")
@@ -73,6 +80,9 @@ def main():
     for i in ids:
         r = [data[c][i] for c in CONFIGS]
         out.append(f"| {i} | " + " | ".join(ok(x) for x in r) + " | " + " | ".join(f(tot(x)) for x in r) + " |")
+    if not_run:
+        out += ["", "## NOT RUN", "", "These held-out runs do not exist. No figure in this file includes them. See KNOWN_GAPS.md for the reason.", "", "| Config | Task |", "|---|---|"]
+        out += [f"| {c} | {i} |" for c, i in not_run]
     out += ["", "## Where Best did worse than A", ""]
     worse = []
     for i in ids:
@@ -88,7 +98,7 @@ def main():
     out += ["", "## Checks", "", f"- Plugin loaded marker (`agent/routed/loaded.json`) present in {nl} of {len(ids)} Best trials.",
             f"- Trials with a recorded exception: " + ", ".join(f"{c} {sum(1 for i in ids if data[c][i]['exception'])}" for c in CONFIGS) + ".",
             f"- Switch count from decision traces (Best): {sum(1 for i in ids for d in data['Best'][i]['decisions'] if d.get('switched'))}; from session model changes: {A['Best']['switches']}.",
-            "- With 5 tasks, one task is 20 percentage points of pass rate. Differences of one task are within run-to-run noise."]
+            f"- With {len(ids)} task(s) and one run each, one task is {100 // len(ids)} percentage points of pass rate. Differences of one task cannot be told apart from run-to-run noise."]
     Path(a.out).write_text("\n".join(out) + "\n"); print("\n".join(out))
     Path(a.out).with_suffix(".json").write_text(json.dumps({c: {k: v for k, v in A[c].items()} for c in CONFIGS}, indent=2, default=str))
 

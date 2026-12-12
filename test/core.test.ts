@@ -100,7 +100,7 @@ test("FLOOR: injected task text cannot lower it; it can only raise it", () => {
 
 test("FLOOR holds for every engine answer, tier and signal combination", () => {
   for (const paths of [[], ["payments/a.py"], ["auth/b.py"], ["billing/c.py"]])
-    for (const tier of [1, 2, 3]) for (const cur of ["cheap", "mid", "strong"])
+    for (const tier of [1, 2, 3]) for (const cur of ["cheap", "strong"])
       for (const sig of [[], ["failing_tests", "repeated_edits"]]) for (const spent of [0, 99]) {
         const d = decide(base({ advice: adv(tier), current: { modelKey: cur, effort: "low" }, spentUsd: spent,
           signals: { ...quiet, stepUpSignals: sig, touchedPaths: paths }, turnsSinceSwitch: 0 }));
@@ -118,7 +118,7 @@ test("step-up: two signals raise one tier even when the engine says stay low", (
   const d = decide(base({ current: { modelKey: "cheap", effort: "low" }, advice: adv(1),
     signals: { ...quiet, testsPassing: false, stepUpSignals: ["failing_tests", "repeated_edits"] },
     estimateFor: () => null }));
-  assert.equal(policy.models[d.modelKey].tier, 2);
+  assert.equal(policy.models[d.modelKey].tier, 3);
   assert.equal(d.rule, "R3-step-up");
 });
 
@@ -170,7 +170,7 @@ test("engine swap needs no policy change: both engines return the same shape", a
 
 test("policy validation: two providers required; modelForTier picks lowest sufficient tier", () => {
   assert.equal(modelForTier(policy, 1), "cheap");
-  assert.equal(modelForTier(policy, 2), "mid");
+  assert.equal(modelForTier(policy, 2), "strong");
   assert.equal(modelForTier(policy, 9), "strong");
   const bad = structuredClone(policy); for (const m of Object.values(bad.models)) m.provider = "x";
   assert.throws(() => validatePolicy(bad));

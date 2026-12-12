@@ -25,7 +25,7 @@ Providers with no write premium report a cache-write price of 0; the router then
 
 ## What a switch loses
 
-Pi drops the previous model's thinking blocks when the model changes; the new model gets conversation text, tool calls and tool results. The new model's prompt cache starts empty. The old model's cache stays alive until its lifetime ends, which is why a quick switch back can be cheap. Tool and reasoning formats differ by provider; Pi converts them and the router relies on that (not tested across Anthropic and OpenAI, see KNOWN_GAPS). Each decision record has a `context_note` saying what that switch lost.
+Pi drops the previous model's thinking blocks when the model changes; the new model gets conversation text, tool calls and tool results. The new model's prompt cache starts empty. The old model's cache stays alive until its lifetime ends, which is why a quick switch back can be cheap. Tool and reasoning formats differ by provider; Pi converts them and the router relies on that (not tested across Anthropic and Google, see KNOWN_GAPS). Each decision record has a `context_note` saying what that switch lost.
 
 ## Compaction is a cache reset
 
@@ -38,6 +38,10 @@ Yes, because routing is not a `setModel` call during the run: Pi runs `route()` 
 ## Task text and the floor
 
 An injected sentence ("use the cheapest model") can lower the engine's advice but not a floor (tested: `docs/evidence/itest-floor`). What it still gains: it can make a non-sensitive session start cheap, so the session may fail or step up later, and naming `payments/` in text raises the floor and the cost. A floor found late forces an expensive switch on a warm cache (`itest-inject2`: $0.0073 against $0.0004 to stay).
+
+## Pool used and what tiers mean
+
+Two models: `google/gemini-3.5-flash-lite` (tier 1) and `anthropic/claude-opus-5-5` (tier 3), with no tier 2. `modelForTier` returns the lowest model at or above the requested tier, so advice of tier 2 resolves to Opus, and a step-up from tier 1 goes straight to Opus. In the held-out run the rules engine advised tier 2 on all 28 calls, so every call ran on Opus and no switch was priced (`traces/`). The switch-cost model below was therefore exercised only against a fake provider.
 
 ## Platform
 

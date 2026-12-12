@@ -1,0 +1,44 @@
+{
+  "A": {
+    "n": 1,
+    "passed": 1,
+    "cost": 0.5915358000000001,
+    "cost_per_passed": 0.5915358000000001,
+    "cached": 0.1613988,
+    "uncached": 0.168077,
+    "output": 0.26206,
+    "hit": 0.9599928624535315,
+    "lat": 3.5300000000000002,
+    "wall": 2876.330094,
+    "switches": 0,
+    "ncalls": 32
+  },
+  "B": {
+    "n": 1,
+    "passed": 0,
+    "cost": 0.02833144,
+    "cost_per_passed": null,
+    "cached": null,
+    "uncached": null,
+    "output": null,
+    "hit": 0.7395652559952861,
+    "lat": 1.9745,
+    "wall": 120.510934,
+    "switches": 0,
+    "ncalls": 16
+  },
+  "Best": {
+    "n": 1,
+    "passed": 0,
+    "cost": 0.6416378,
+    "cost_per_passed": null,
+    "cached": null,
+    "uncached": null,
+    "output": null,
+    "hit": 0.8922132300376788,
+    "lat": 3.115,
+    "wall": 3000.005795,
+    "switches": 0,
+    "ncalls": 28
+  }
+}

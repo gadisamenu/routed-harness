@@ -2,20 +2,20 @@
 
 Plain-words description of `policy/policy.json`. Every rule below is enforced in `src/core/policy.ts`; every number is read from the JSON file. A router may only *advise*; this file decides.
 
-## The three models (the "pool")
+## The two models (the "pool")
 
 | Tier | Name | Model | Use |
 |---|---|---|---|
-| 1 | cheap | anthropic/claude-haiku-5-5 | Simple, well-understood work |
-| 2 | mid | openai/gpt-5.6-terra | Ordinary fixes and features |
-| 3 | strong | anthropic/claude-sonnet-5-5 | Hard debugging and anything sensitive |
+| 1 | cheap | google/gemini-3.5-flash-lite | Simple, well-understood work |
+| 3 | strong | anthropic/claude-opus-5-5 | Everything else, and anything sensitive |
 
-The strong model is also configuration A, the model every engineer uses today. Routing off means Pi runs on it alone.
-**Edit this table to the pool you actually have keys for** (see `scripts/check_pool.py`).
+There is no tier 2. A request for a tier with no model goes to the **lowest model at or above it**, so tier 2 means the strong model. The cheap model is therefore used only when the engine advises tier 1. The rules engine advises tier 1 only when easy words in the task text pull its score below 0.30; a plain task scores 0.30 and gets tier 2, which is the strong model. This is why the router never left Opus in the held-out run (KNOWN_GAPS.md).
+
+The strong model is also configuration A, the model every engineer uses today. Routing off means Pi runs on it alone. Prices in the policy file (USD per million tokens): cheap 0.30 input, 2.50 output, 0.03 cached read; strong 4.00 input, 20.00 output, 0.20 cached read, 5.00 cache write. They were read from vendor and tracker pages on 12 Dec 2026; the cheap model's price may change. The pool rules (two providers, a 3x price gap) are checked by `scripts/check_pool.py`.
 
 ## Hard limits (no engine can change these)
 
-- **Floors.** Work that touches `payments/` or `auth/` runs on tier 3 or higher. Work that touches `billing/` runs on tier 2 or higher. "Touches" means a file path or command in the session names it, or the task text mentions it. The task text can only *raise* a floor, never lower it. The floor is applied last, in code, after the engine and every other rule (rule R1).
+- **Floors.** Work that touches `payments/` or `auth/` runs on tier 3 or higher. Work that touches `billing/` runs on tier 2 or higher, which in this pool is also the strong model. "Touches" means a file path or command in the session names it, or the task text mentions it. The task text can only *raise* a floor, never lower it. The floor is applied last, in code, after the engine and every other rule (rule R1).
 - **Cost ceiling:** $3.00 per task. Past it, the router stops stepping up beyond the floor (R2).
 - **Latency target:** 20 seconds per call. Recorded in the policy and shown in `/route`; it is reported, not enforced.
 - **Kill switch.** `/route-off` returns Pi to the single pinned (strong) model (R0). `ROUTED_OFF=1` does the same at start.
@@ -39,7 +39,7 @@ Upgrades are never blocked by price: a better model is allowed even when it make
 
 ## Switch price check
 
-Before any model change the router prices the next call both ways, from the prefix size, whether the cache is still alive (time since the last call against the provider's cache lifetime: 300 s for Anthropic, 600 s for OpenAI in this file) and the model prices including the cache-write premium. Both numbers go in the decision record. After the call, the provider's reported usage is written next to them.
+Before any model change the router prices the next call both ways, from the prefix size, whether the cache is still alive (time since the last call against the provider's cache lifetime: 300 s for both models in this file; Google does not document how long its automatic cache lasts, so 300 s is a guess for the cheap model) and the model prices including the cache-write premium. Both numbers go in the decision record. After the call, the provider's reported usage is written next to them.
 
 ## What changes the policy
 
