@@ -3,3 +3,36 @@ node_modules/
 __pycache__/
 *.pyc
 jobs/
+.venv/
+
+# dependencies and environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# secrets (never commit)
+.env
+.env.*
+*.key
+*.pem
+auth.json
+.pi/
+
+# local scratch and helper files
+one.txt
+rest.txt
+prices.json
+*.bak
+.DS_Store
+.idea/
+.vscode/
+
+# plugin trace output written outside a Harbor run
+.routed/
+
+# logs and build output
+npm-debug.log*
+*.tsbuildinfo
+dist/
