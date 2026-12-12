@@ -1,0 +1,17 @@
+{"n":1,"model":"big","promptTokens":1471,"cached":0,"step":"bash"}
+{"n":2,"model":"big","promptTokens":1530,"cached":1471,"step":"edit"}
+{"n":3,"model":"big","promptTokens":1603,"cached":1530,"step":"bash"}
+{"n":4,"model":"big","promptTokens":1663,"cached":1603,"step":"edit"}
+{"n":5,"model":"big","promptTokens":1736,"cached":1663,"step":"edit"}
+{"n":6,"model":"big","promptTokens":1809,"cached":1736,"step":"bash"}
+{"n":7,"model":"big","promptTokens":1873,"cached":1809,"step":"bash"}
+{"n":8,"model":"big","promptTokens":1925,"cached":1873,"step":"bash"}
+{"n":9,"model":"big","promptTokens":1978,"cached":1925,"step":"bash"}
+{"n":10,"model":"big","promptTokens":2031,"cached":1978,"step":"bash"}
+{"n":11,"model":"big","promptTokens":2086,"cached":2031,"step":"bash"}
+{"n":12,"model":"big","promptTokens":2141,"cached":2086,"step":"bash"}
+{"n":13,"model":"big","promptTokens":2196,"cached":2141,"step":"bash"}
+{"n":14,"model":"big","promptTokens":2252,"cached":2196,"step":"bash"}
+{"n":15,"model":"big","promptTokens":2307,"cached":2252,"step":"bash"}
+{"n":16,"model":"big","promptTokens":2362,"cached":2307,"step":"bash"}
+{"n":17,"model":"big","promptTokens":2417,"cached":2362,"step":"text"}

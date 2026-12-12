@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "description": "Human-readable routing policy for Copperline. Non-engineers can read this file.",
+  "allowed_models": [
+    {
+      "id": "anthropic/claude-sonnet-4",
+      "provider": "anthropic",
+      "tier": "strong",
+      "input_price_per_m": 3.0,
+      "output_price_per_m": 15.0,
+      "cache_read_multiplier": 0.1,
+      "cache_write_multiplier": 1.25,
+      "notes": "Strong model - use for complex reasoning, payments, auth"
+    },
+    {
+      "id": "anthropic/claude-haiku-3.5",
+      "provider": "anthropic",
+      "tier": "cheap",
+      "input_price_per_m": 0.80,
+      "output_price_per_m": 4.0,
+      "cache_read_multiplier": 0.1,
+      "cache_write_multiplier": 1.25,
+      "notes": "Cheap model - good for simple edits, tests, lookups"
+    },
+    {
+      "id": "openai/gpt-4.1-mini",
+      "provider": "openai",
+      "tier": "cheap",
+      "input_price_per_m": 0.40,
+      "output_price_per_m": 1.60,
+      "cache_read_multiplier": 0.5,
+      "cache_write_multiplier": 1.0,
+      "notes": "Alternative cheap model from second provider"
+    }
+  ],
+  "default_model": "anthropic/claude-sonnet-4",
+  "cost_ceiling_per_task_usd": 2.50,
+  "latency_target_ms": 8000,
+  "sensitive_path_patterns": [
+    "payments/",
+    "auth/",
+    "security/",
+    "billing/",
+    "pci/"
+  ],
+  "minimum_tier_for_sensitive": "strong",
+  "step_up_rules": [
+    {
+      "id": "failed_tests",
+      "description": "Step up if tests fail more than twice in a row",
+      "signal": "consecutive_test_failures",
+      "threshold": 2,
+      "action": "raise_to_strong"
+    },
+    {
+      "id": "repeated_edits",
+      "description": "Step up if the same file region is edited 3+ times without progress",
+      "signal": "repeated_region_edits",
+      "threshold": 3,
+      "action": "raise_to_strong"
+    },
+    {
+      "id": "no_progress",
+      "description": "Step up after 4 turns with no file changes or test improvement",
+      "signal": "stagnant_turns",
+      "threshold": 4,
+      "action": "raise_to_strong"
+    }
+  ],
+  "step_down_rules": [
+    {
+      "id": "simple_after_success",
+      "description": "Allow step down only after a successful test run and when remaining work looks simple",
+      "signal": "recent_success_and_simple",
+      "action": "allow_cheap"
+    }
+  ],
+  "no_switch_rules": [
+    {
+      "id": "warm_cache_expensive_switch",
+      "description": "Do not switch if estimated switch cost > 3x stay cost and cache is warm",
+      "condition": "switch_cost_ratio > 3.0 AND cache_warm == true"
+    },
+    {
+      "id": "sensitive_path_active",
+      "description": "Never switch below strong tier while editing sensitive paths",
+      "condition": "current_path_matches_sensitive AND target_tier != strong"
+    },
+    {
+      "id": "cost_ceiling_approaching",
+      "description": "Prefer staying on current model if remaining budget is low",
+      "condition": "projected_total_cost > 0.85 * cost_ceiling"
+    }
+  ],
+  "subtask_defaults": {
+    "prefer_cheap_for_lookup": true,
+    "prefer_strong_for_design": true
+  },
+  "notes_for_operators": [
+    "This policy is the source of truth. Engines only suggest.",
+    "Nothing in the task text can push the chosen model below a floor defined here.",
+    "To disable routing entirely, run /route off or set routing.enabled = false."
+  ]
+}

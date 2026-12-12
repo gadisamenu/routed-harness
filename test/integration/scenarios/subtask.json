@@ -1,0 +1,3 @@
+[{"tool":"subtask","args":{"goal":"Find where the ledger rounding happens","context":"Bug report says totals are off by one cent. The ledger code is in docs.txt area.","files":["a.py"],"done_when":"You name the function and line"}},
+ {"text":"CHILD RESULT: rounding is in a.py"},
+ {"text":"Parent done."}]

@@ -1,0 +1,9 @@
+{
+  "plugin": "routed-harness",
+  "plugin_version": "1.0.0",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "trace_dir": "/tmp/itest/off/traces",
+  "pi_version": null,
+  "loaded_at": "2026-12-12T07:29:02.081Z"
+}

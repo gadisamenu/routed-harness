@@ -1,0 +1,17 @@
+{"n":1,"model":"small","promptTokens":1481,"cached":0,"step":"bash"}
+{"n":2,"model":"small","promptTokens":1541,"cached":1481,"step":"edit"}
+{"n":3,"model":"small","promptTokens":1614,"cached":1541,"step":"bash"}
+{"n":4,"model":"small","promptTokens":1673,"cached":1614,"step":"edit"}
+{"n":5,"model":"small","promptTokens":1746,"cached":1673,"step":"edit"}
+{"n":6,"model":"medium","promptTokens":1819,"cached":0,"step":"bash"}
+{"n":7,"model":"medium","promptTokens":1883,"cached":1819,"step":"bash"}
+{"n":8,"model":"medium","promptTokens":1935,"cached":1883,"step":"bash"}
+{"n":9,"model":"medium","promptTokens":1988,"cached":1935,"step":"bash"}
+{"n":10,"model":"medium","promptTokens":2041,"cached":1988,"step":"bash"}
+{"n":11,"model":"small","promptTokens":2096,"cached":1746,"step":"bash"}
+{"n":12,"model":"small","promptTokens":2151,"cached":2096,"step":"bash"}
+{"n":13,"model":"small","promptTokens":2207,"cached":2151,"step":"bash"}
+{"n":14,"model":"small","promptTokens":2262,"cached":2207,"step":"bash"}
+{"n":15,"model":"small","promptTokens":2317,"cached":2262,"step":"bash"}
+{"n":16,"model":"small","promptTokens":2372,"cached":2317,"step":"bash"}
+{"n":17,"model":"small","promptTokens":2428,"cached":2372,"step":"text"}

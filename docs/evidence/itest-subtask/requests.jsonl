@@ -1,0 +1,3 @@
+{"n":1,"model":"small","promptTokens":1483,"cached":0,"step":"subtask"}
+{"n":2,"model":"medium","promptTokens":1466,"cached":0,"step":"text"}
+{"n":3,"model":"small","promptTokens":1592,"cached":1483,"step":"text"}

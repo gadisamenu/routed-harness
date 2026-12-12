@@ -1,0 +1,8 @@
+ROUTED HARNESS RECEIPT
+calls: 17   switches: 2
+model mix:
+  fakea/small: 12 calls (71%), $0.0049
+  fakeb/medium: 5 calls (29%), $0.0065
+cost: $0.0114   cache hit rate: 86.7%
+if pinned to fakea/big: $0.0374 (estimate)
+ESTIMATE: the same tokens re-priced on configuration A's model, assuming its cache would have hit as often as this session's did. Not a measured run.

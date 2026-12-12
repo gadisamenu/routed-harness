@@ -1,0 +1,3 @@
+{"n":1,"model":"small","promptTokens":1492,"cached":0,"step":"bash"}
+{"n":2,"model":"big","promptTokens":1548,"cached":0,"step":"edit"}
+{"n":3,"model":"big","promptTokens":1628,"cached":1548,"step":"text"}
